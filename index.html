@@ -59,6 +59,14 @@ ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px sol
 .txt b{display:block;font-weight:600}
 #v-hechas .list li.ok .txt{opacity:.8;text-decoration:none}
 .doneOn{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.pos{margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;font:600 14px Inter,sans-serif;min-height:38px;padding:0 12px;cursor:pointer}
+.posd{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,400px)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 4px;font-size:20px}
+dialog p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts .btn{width:100%}
 .empty{padding:16px;color:var(--mute);text-align:center}
 .wk{display:flex;align-items:center;gap:8px;margin-top:4px}
 .wk button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
@@ -134,6 +142,16 @@ window.claude={use:async n=>{
     </div>
   </section>
 </main>
+<dialog id="dPos">
+  <h3>Posponer</h3>
+  <p id="posQue"></p>
+  <div class="opts" id="posOpts"></div>
+  <label>O elige otro día<input type="date" id="posF"></label>
+  <div class="row" style="margin-top:12px">
+    <button class="btn alt" type="button" id="posNo">Cancelar</button>
+    <button class="btn" type="button" id="posSi">Mover a ese día</button>
+  </div>
+</dialog>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -176,7 +194,7 @@ function item(id,d,x,i,showDate,done){
   const cls=(KIND[x.k]||KIND.otro)[1],lab=ACT[x.k]||ACT.otro;
   const many=Object.keys(S.marcas).length>1,dd=done?'':due(d,x);
   return `<li class="${x.ok?'ok':''}"><button class="ck" data-d="${esc(id)}" data-i="${i}" aria-label="${x.ok?'Marcar como pendiente':'Marcar como hecho'}">${TICK}</button>
-  <div class="txt"><div class="meta"><span class="tag act ${cls}">${lab}</span>${x.urg&&!x.ok?'<span class="tag urg">Urgente</span>':''}${many?`<span class="tag brand" style="background:${marcaC(d.marca)}">${esc(marcaN(d.marca))}</span>`:''}</div>${x.p?`<b>${esc(x.p)}</b>`:''}${esc(x.c)}${dd?`<span class="due">${esc(dd)}</span>`:''}${done&&x.hf?`<span class="doneOn">Hecho el ${esc(nice(x.hf))}</span>`:''}</div></li>`;
+  <div class="txt"><div class="meta"><span class="tag act ${cls}">${lab}</span>${x.urg&&!x.ok?'<span class="tag urg">Urgente</span>':''}${many?`<span class="tag brand" style="background:${marcaC(d.marca)}">${esc(marcaN(d.marca))}</span>`:''}</div>${x.p?`<b>${esc(x.p)}</b>`:''}${esc(x.c)}${dd?`<span class="due">${esc(dd)}</span>`:''}${x.pos&&!x.ok?`<span class="posd">Pospuesta${x.pos!=='sin'?' (era para el '+esc(nice(x.pos))+')':''}</span>`:''}${!x.ok&&!done?`<button class="pos" data-d="${esc(id)}" data-i="${i}">Posponer</button>`:''}${done&&x.hf?`<span class="doneOn">Hecho el ${esc(nice(x.hf))}</span>`:''}</div></li>`;
 }
 const list=(rows,cls='')=>rows.length?`<ul class="list ${cls}">${rows.join('')}</ul>`:'<ul class="list"><li class="empty">No hay nada de esto.</li></ul>';
 const rowsOf=(pairs,onlyPend,showDate,f=()=>true)=>pairs.flatMap(([id,d])=>(d.items||[]).map((x,i)=>((!onlyPend||!x.ok)&&f(x))?item(id,d,x,i,showDate):'').filter(Boolean));
@@ -257,7 +275,34 @@ async function save(id){
   try{await db.collection('dias').doc(id).update({items:S.dias[id].items})}catch(e){toast('No se pudo guardar. Revisa la conexión.')}
   busy[id]=0;if(again[id]){again[id]=0;save(id)}
 }
+let mv=null;
+function abrirPos(id,i){
+  const d=S.dias[id],x=d?.items?.[i];if(!x)return;mv={id,i};
+  $('#posQue').textContent=(x.p?x.p+': ':'')+x.c;
+  const opc=[[1,'Mañana'],[2,'Pasado mañana'],[7,'En una semana']];
+  $('#posOpts').innerHTML=opc.map(([n,l])=>`<button class="btn alt" type="button" data-n="${n}">${l} · ${esc(nice(addD(hoy,n)))}</button>`).join('');
+  $('#posF').value=addD(hoy,1);$('#posF').min=hoy;$('#dPos').showModal();
+}
+async function mover(f){
+  const dlg=$('#dPos');if(!mv||!f){dlg.close();return}
+  const {id,i}=mv;mv=null;dlg.close();
+  const d=S.dias[id],x=d?.items?.[i];if(!x||!db)return;
+  if(f===d.fecha){toast('Ya estaba para ese día');return}
+  const y={...x,pos:x.pos||d.fecha||'sin'};
+  S.dias[id]={...d,items:d.items.filter((_,j)=>j!==i)};
+  const tid=d.marca+'_'+f;
+  try{
+    await save(id);
+    if(S.dias[tid]){S.dias[tid]={...S.dias[tid],items:[...(S.dias[tid].items||[]),y]};await save(tid)}
+    else{S.dias[tid]={marca:d.marca,fecha:f,items:[y]};await db.collection('dias').doc(tid).set(S.dias[tid])}
+    render();toast('Pospuesta para el '+nice(f));
+  }catch(err){toast('No se pudo posponer')}
+}
+$('#posOpts').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)mover(addD(hoy,+b.dataset.n))});
+$('#posSi').addEventListener('click',()=>mover($('#posF').value));
+$('#posNo').addEventListener('click',()=>{mv=null;$('#dPos').close()});
 document.addEventListener('click',e=>{
+  const pb=e.target.closest('.pos');if(pb){abrirPos(pb.dataset.d,+pb.dataset.i);return}
   const ck=e.target.closest('.ck');
   if(ck){const id=ck.dataset.d,i=+ck.dataset.i,d=S.dias[id];if(!d||!db)return;
     const items=d.items.map((x,j)=>{if(j!==i)return x;const y={...x,ok:!x.ok};if(y.ok)y.hf=iso(new Date());else delete y.hf;return y});S.dias[id]={...d,items};render();
