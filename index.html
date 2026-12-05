@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis deberes con las marcas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: agenda de trabajo, directa, "qué toca hoy" primero.
+   IDEA: tablero de salidas de una estación: lo de hoy arriba, lo atrasado en coral.
+   PICTURE: la lista de hoy es la imagen; cifra grande de pendientes en la banda.
+   COLOUR and TYPE: morado profundo #4a1d8c (pedido del usuario), lavanda #efe6ff, coral #ff6f59 para lo atrasado; Inter Tight + Inter.
+   LAYOUT: una columna de 720px, banda superior, pestañas, lista, formulario al final. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3fd,#120c1c);--card:light-dark(#fff,#1d1529);--ink:light-dark(#1f1430,#efe9f8);--mute:light-dark(#685c7a,#ab9fbe);--line:light-dark(#e6ddf3,#33284a);--deep:#4a1d8c;--lime:#efe6ff;--coral:#ff6f59;--coralbg:light-dark(#fff0ec,#2c1814)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif}
+.top{background:var(--deep);color:var(--lime);padding:22px max(5vw,16px) 0}
+.wrap{max-width:720px;margin:0 auto}
+.top h1{margin:0;font-size:15px;font-weight:600;opacity:.85}
+.hero{display:flex;align-items:flex-end;gap:16px;margin:10px 0 16px;flex-wrap:wrap}
+.big{font-size:clamp(52px,14vw,84px);line-height:.95;font-weight:700;color:#fff}
+.hero p{margin:0 0 8px;font-size:17px;line-height:1.3}
+.hero b{color:#fff}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;background:transparent;border:0;color:var(--lime);font:600 15px Inter,sans-serif;padding:12px 6px;min-height:46px;border-radius:10px 10px 0 0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:16px max(5vw,16px) 48px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:22px;margin:26px 0 8px;line-height:1.15}
+h2 small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+h2.late{color:var(--coral)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mute);font-size:15px;margin:8px 0}
+.note b{color:var(--ink)}
+ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list li{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li.ok .txt{opacity:.45;text-decoration:line-through}
+.list.lateL{border-color:var(--coral);background:var(--coralbg)}
+.ck{flex:none;width:30px;height:30px;margin-top:2px;border-radius:8px;border:2px solid var(--mute);background:transparent;cursor:pointer;display:grid;place-items:center;color:#fff;padding:0}
+.ok .ck{background:var(--deep);border-color:var(--deep)}
+.ck svg{width:18px;height:18px;opacity:0}.ok .ck svg{opacity:1}
+.ck:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px;font-size:13px}
+.tag{padding:1px 8px;border-radius:6px;font-weight:600;white-space:nowrap}
+.k-pub{background:#4a1d8c;color:#fff}.k-his{background:light-dark(#e9dcff,#3a2a5a);color:light-dark(#43207a,#e4d6ff)}
+.k-car{background:light-dark(#ffe1d9,#3a221c);color:light-dark(#a23a26,#ffb7a6)}.k-otr{background:var(--line);color:var(--ink)}
+.k-gra{background:#1f4fb4;color:#fff}.k-edi{background:#0f766e;color:#fff}.k-dis{background:#9a5b00;color:#fff}
+.act{font:700 13px Inter,sans-serif;letter-spacing:.02em}
+.due{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--deep)}
+:root[data-theme=dark] .due{color:#c9b3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .due{color:#c9b3ff}}.urg{background:var(--coral);color:#fff}
+.brand{color:#fff}
+.when{color:var(--mute);font-weight:500}
+.txt b{display:block;font-weight:600}
+.empty{padding:16px;color:var(--mute);text-align:center}
+.wk{display:flex;align-items:center;gap:8px;margin-top:4px}
+.wk button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.wk div{flex:1;text-align:center}
+.wk strong{display:block;font:700 20px "Inter Tight",sans-serif}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 2px}.bar i{display:block;height:100%;background:var(--deep)}
+:root[data-theme=dark] .bar i{background:#a782f0}
+form,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.btn{background:var(--deep);color:#fff;border:0;border-radius:12px;font:600 16px Inter,sans-serif;min-height:48px;padding:0 18px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#status{font-size:14px;color:var(--mute);margin:0 0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script type="application/json" id="datos">{"marcas": {"medecarnes": {"nombre": "Medecarnes", "color": "#8B0000", "notas": ["Aquí solo van reels e historias en video.", "Sorteo Humo Barriles (para los reels): las compras presenciales de diciembre participan. Entre quienes comenten, compartan y den me gusta se eligen 2 personas: barril de Humo Barriles + $300.000 en carne y condimentos Borneo. Entrega a comienzos de año."]}}, "semanas": {"medecarnes_s1": {"marca": "medecarnes", "n": 1, "desde": "2026-11-30", "hasta": "2026-12-06", "tema": "Combo Marranada e infaltables de Navidad", "nota": "Usar el reel de expectativa del 2 para abrir conversación sobre el Combo Marranada."}, "medecarnes_s2": {"marca": "medecarnes", "n": 2, "desde": "2026-12-07", "hasta": "2026-12-13", "tema": "Velitas, Sorteo fin de año, Medecarnes por dentro", "nota": "Sorteo Humo Barriles: barril + $300.000 en carne y condimentos Borneo para 2 personas elegidas entre quienes comenten, compartan y den me gusta."}, "medecarnes_s3": {"marca": "medecarnes", "n": 3, "desde": "2026-12-14", "hasta": "2026-12-20", "tema": "Conociendo los procesos y sistemas que mantienen a Medecarnes a flote", "nota": "Reel ASMR: abrir con el plato servido y destacar el chisporroteo del sellado, el cuchillo sobre la tabla y la fuente al llegar a la mesa."}, "medecarnes_s4": {"marca": "medecarnes", "n": 4, "desde": "2026-12-21", "hasta": "2026-12-27", "tema": "Cena del 24 y almuerzo/caldo del 25. Full enfoque a ventas", "nota": "Reutilizar el material del cañón servido (reel del 10) para la historia del 24."}, "medecarnes_s5": {"marca": "medecarnes", "n": 5, "desde": "2026-12-28", "hasta": "2027-01-03", "tema": "Chicharronada del 31, sancocho del primero, agradecimientos y entrega del premio", "nota": "El reel de fin de año muestra a los amigos compartiendo chicharrón."}}, "dias": {"medecarnes_2026-12-02": {"marca": "medecarnes", "fecha": "2026-12-02", "items": [{"k": "pub", "p": "Reel de expectativa · Combo Marranada", "c": "Anticipar el lanzamiento del Combo Marranada con guiños a la natilla, los buñuelos y la chicharronada. Dejar pistas de otros combos y sorpresas de diciembre.", "ok": false}, {"k": "h", "c": "Avance del Combo Marranada (clip del reel). Invitar a ver el reel.", "ok": false}]}, "medecarnes_2026-12-03": {"marca": "medecarnes", "fecha": "2026-12-03", "items": [{"k": "h", "c": "Video: preguntar si ya tienen plan para el 7 y mostrar qué incluye el Combo Marranada con el producto real («es muy fácil y apenas pa la familia»).", "ok": false}]}, "medecarnes_2026-12-04": {"marca": "medecarnes", "fecha": "2026-12-04", "items": [{"k": "pub", "p": "Reel · Testimonial de Andrés (entrevista)", "c": "Hook: ¿Cómo era Medecarnes cuando llegaste y qué ha cambiado desde entonces, Andrés? Andrés (RPO) cuenta cómo empezó, cómo ha cambiado la empresa, qué procesos se han optimizado y qué considera clave para crecer.", "ok": false}, {"k": "h", "c": "Corto del reel: una frase de Andrés sobre sus primeros días. Texto: «¿Quieres conocer más a nuestro personal?».", "ok": false}]}, "medecarnes_2026-12-05_prod": {"marca": "medecarnes", "fecha": "2026-12-05", "items": [{"k": "editar", "urg": true, "para": "2026-12-06", "p": "Reel de embajadores (Juan Daniel)", "c": "Dejarlo listo hoy. Si falta material, grabarlo hoy mismo.", "ok": false}, {"k": "grabar", "urg": true, "para": "2026-12-07", "p": "Jornada de grabación 1 · Velitas y sorteo", "c": "Grabar 3 cosas: 1) Reel del sorteo Humo Barriles: barril, carne, condimentos Borneo y la dinámica. 2) Reel de Velitas actuado. 3) Tres personas del equipo contando qué comen en Velitas (historia del lun 7).", "ok": false}]}, "medecarnes_2026-12-06": {"marca": "medecarnes", "fecha": "2026-12-06", "items": [{"k": "pub", "p": "Reel · Convocatoria de embajadores (Juan Daniel)", "c": "Video de Juan Daniel Sepúlveda Arismendy.", "ok": false}]}, "medecarnes_2026-12-06_prod": {"marca": "medecarnes", "fecha": "2026-12-06", "items": [{"k": "editar", "urg": true, "para": "2026-12-07", "p": "Reel del sorteo Humo Barriles", "c": "Con la dinámica y los premios en texto.", "ok": false}, {"k": "editar", "urg": true, "para": "2026-12-07", "p": "Reel de Velitas", "c": "Cierre: «si no quiere quedarse sin nada, compre Combo Marranada».", "ok": false}, {"k": "editar", "para": "2026-12-07", "p": "Historia: tres personas cuentan qué comen en Velitas", "c": "Cortar las 3 respuestas.", "ok": false}, {"k": "otro", "p": "Avisar en planta la grabación de mañana", "c": "Equipo de Calidad y áreas: recorrido, una buena práctica por persona.", "ok": false}]}, "medecarnes_2026-12-07": {"marca": "medecarnes", "fecha": "2026-12-07", "items": [{"k": "pub", "p": "Reel · Sorteo Humo Barriles (Noche de Velitas)", "c": "Anunciar la participación por compras en el punto de venta durante diciembre y los premios para dos personas elegidas en la publicación.", "ok": false}, {"k": "h", "c": "Video: tres personas del equipo cuentan qué comen en Velitas.", "ok": false}, {"k": "h", "c": "Compartir el reel del sorteo e invitar a ver la dinámica completa.", "ok": false}]}, "medecarnes_2026-12-07_prod": {"marca": "medecarnes", "fecha": "2026-12-07", "items": [{"k": "grabar", "para": "2026-12-08", "p": "Jornada de grabación en planta", "c": "Grabar 3 cosas: 1) Reel de Calidad: cada integrante explica su especialidad y una buena práctica. 2) Un gesto del equipo de Calidad (historia del mar 8). 3) Clips de las áreas (historia del mié 9).", "ok": false}, {"k": "editar", "urg": true, "para": "2026-12-08", "p": "Reel de Calidad", "c": "Editarlo en la tarde con lo grabado en la mañana. Tiene que quedar listo hoy.", "ok": false}, {"k": "editar", "para": "2026-12-08", "p": "Historia: gesto del equipo de Calidad", "c": "Clip corto con la pregunta «¿para qué sirve?».", "ok": false}]}, "medecarnes_2026-12-08": {"marca": "medecarnes", "fecha": "2026-12-08", "items": [{"k": "pub", "p": "Reel de Calidad · ¿Quién verifica la calidad de lo que llega a tu mesa?", "c": "Recorrido: cada integrante explica su especialidad, muestra una buena práctica y cuenta cómo ayuda a entregar un buen producto.", "ok": false}, {"k": "h", "c": "Video: un gesto del equipo de Calidad, con la pregunta «¿para qué sirve?».", "ok": false}]}, "medecarnes_2026-12-08_prod": {"marca": "medecarnes", "fecha": "2026-12-08", "items": [{"k": "editar", "para": "2026-12-09", "p": "Historia: clips de las áreas", "c": "Con el material de la planta.", "ok": false}, {"k": "grabar", "para": "2026-12-10", "p": "Reel de la cena con cañón abierto (actuado)", "c": "Lo piden en la tienda, se lo llevan a casa, lo abren y lo rellenan. Grabar también el plato servido (sirve para la historia del jue 10 y la del jue 24).", "ok": false}]}, "medecarnes_2026-12-09": {"marca": "medecarnes", "fecha": "2026-12-09", "items": [{"k": "h", "c": "Clip de las áreas de Medecarnes por dentro (del material grabado en planta).", "ok": false}]}, "medecarnes_2026-12-09_prod": {"marca": "medecarnes", "fecha": "2026-12-09", "items": [{"k": "editar", "para": "2026-12-10", "p": "Reel de la cena con cañón abierto", "c": "Y el clip del plato para la historia del mismo día.", "ok": false}]}, "medecarnes_2026-12-10": {"marca": "medecarnes", "fecha": "2026-12-10", "items": [{"k": "pub", "p": "Reel · Cena navideña con cañón abierto (actuado)", "c": "Los protagonistas lo piden en la tienda, se lo llevan a casa, lo abren y lo rellenan.", "ok": false}, {"k": "h", "c": "Clip del plato del reel + enlace a WhatsApp para consultar el corte.", "ok": false}]}, "medecarnes_2026-12-11": {"marca": "medecarnes", "fecha": "2026-12-11", "items": [{"k": "h", "c": "Video: lo que se está empacando para el fin de semana (grabar y subir ese día).", "ok": false}]}, "medecarnes_2026-12-11_prod": {"marca": "medecarnes", "fecha": "2026-12-11", "items": [{"k": "grabar", "para": "2026-12-15", "p": "Reel ¿Team res o team cerdo?", "c": "Tres personas del equipo (¿res o cerdo? ¿top 3?) + primeros planos de los cortes, estilo cinematográfico.", "ok": false}]}, "medecarnes_2026-12-13_prod": {"marca": "medecarnes", "fecha": "2026-12-13", "items": [{"k": "editar", "para": "2026-12-15", "p": "Reel ¿Team res o team cerdo?", "c": "Alternar respuestas con primeros planos de los cortes.", "ok": false}]}, "medecarnes_2026-12-14": {"marca": "medecarnes", "fecha": "2026-12-14", "items": [{"k": "h", "c": "Video: responder una duda de un cliente con el producto en la mano (grabar y subir ese día).", "ok": false}]}, "medecarnes_2026-12-14_prod": {"marca": "medecarnes", "fecha": "2026-12-14", "items": [{"k": "grabar", "para": "2026-12-18", "p": "Reel ASMR de punta de anca", "c": "Plato servido, chisporroteo del sellado, cuchillo sobre la tabla, servir al centro de la mesa, gente comiendo. Audio limpio. Sacar también el plano corto para la historia del jue 17.", "ok": false}]}, "medecarnes_2026-12-15": {"marca": "medecarnes", "fecha": "2026-12-15", "items": [{"k": "pub", "p": "Reel · ¿Team res o team cerdo? (cinematográfico)", "c": "Preguntar a tres personas del equipo cuál prefieren y su top 3; alternar sus respuestas con primeros planos de los cortes.", "ok": false}, {"k": "h", "c": "Compartir el reel y mostrar una opción de cada equipo.", "ok": false}]}, "medecarnes_2026-12-15_prod": {"marca": "medecarnes", "fecha": "2026-12-15", "items": [{"k": "grabar", "para": "2026-12-19", "p": "Reel Choripanes Daniel", "c": "Antes, confirmar con el cliente qué se muestra.", "ok": false}, {"k": "editar", "para": "2026-12-17", "p": "Historia: plano corto de punta de anca", "c": "Tipo cine, ASMR.", "ok": false}]}, "medecarnes_2026-12-16_prod": {"marca": "medecarnes", "fecha": "2026-12-16", "items": [{"k": "editar", "para": "2026-12-18", "p": "Reel ASMR de punta de anca", "c": "Abrir con el plato servido; cuidar el sonido.", "ok": false}]}, "medecarnes_2026-12-17": {"marca": "medecarnes", "fecha": "2026-12-17", "items": [{"k": "h", "c": "Plano corto de punta de anca tipo cine, ASMR.", "ok": false}]}, "medecarnes_2026-12-17_prod": {"marca": "medecarnes", "fecha": "2026-12-17", "items": [{"k": "editar", "para": "2026-12-19", "p": "Reel Choripanes Daniel", "c": "", "ok": false}, {"k": "grabar", "para": "2026-12-21", "p": "Reel de preguntas rápidas", "c": "¿Qué corte para cada ocasión? Con Daniel o con el carnicero.", "ok": false}]}, "medecarnes_2026-12-18": {"marca": "medecarnes", "fecha": "2026-12-18", "items": [{"k": "pub", "p": "Reel ASMR · Cena con punta de anca", "c": "Abrir con el plato servido. Chisporroteo del sellado, cuchillo sobre la tabla, servir al centro de la mesa, gente comiendo.", "ok": false}]}, "medecarnes_2026-12-19": {"marca": "medecarnes", "fecha": "2026-12-19", "items": [{"k": "pub", "p": "Reel · Choripanes Daniel", "c": "El cronograma solo dice «Aquí somos Choripanes Daniel». Confirmar con el cliente qué se muestra.", "ok": false}]}, "medecarnes_2026-12-19_prod": {"marca": "medecarnes", "fecha": "2026-12-19", "items": [{"k": "editar", "para": "2026-12-21", "p": "Reel de preguntas rápidas", "c": "", "ok": false}]}, "medecarnes_2026-12-20_prod": {"marca": "medecarnes", "fecha": "2026-12-20", "items": [{"k": "grabar", "para": "2026-12-24", "p": "Reel de hamburguesa + 2 historias", "c": "Grabar 3 cosas: 1) Reel ¿cuál es la mejor carne para una hamburguesa? 2) La mezcla real del equipo (historia del sáb 26). 3) El cañón relleno o el chicharrón al centro de la mesa (historia del jue 24; si sirve, usar el plato del reel del cañón).", "ok": false}]}, "medecarnes_2026-12-21": {"marca": "medecarnes", "fecha": "2026-12-21", "items": [{"k": "pub", "p": "Reel de preguntas rápidas · ¿Qué corte para cada ocasión?", "c": "Con Daniel o con el carnicero.", "ok": false}]}, "medecarnes_2026-12-22_prod": {"marca": "medecarnes", "fecha": "2026-12-22", "items": [{"k": "editar", "para": "2026-12-24", "p": "Reel de hamburguesa", "c": "", "ok": false}, {"k": "editar", "para": "2026-12-24", "p": "Historia: cañón o chicharrón al centro de la mesa", "c": "", "ok": false}]}, "medecarnes_2026-12-23_prod": {"marca": "medecarnes", "fecha": "2026-12-23", "items": [{"k": "grabar", "para": "2026-12-29", "p": "Reel Desinfluenciándote + historia del lomo ancho", "c": "Churrasco, bife de chorizo y New York Strip. Se graba antes de Navidad para no cruzarse con los festivos.", "ok": false}]}, "medecarnes_2026-12-24": {"marca": "medecarnes", "fecha": "2026-12-24", "items": [{"k": "pub", "p": "Reel · ¿Cuál es la mejor carne para una hamburguesa?", "c": "Gastronómico y educativo.", "ok": false}, {"k": "h", "c": "Video: el cañón relleno o el chicharrón al centro de la mesa.", "ok": false}]}, "medecarnes_2026-12-24_prod": {"marca": "medecarnes", "fecha": "2026-12-24", "items": [{"k": "editar", "para": "2026-12-26", "p": "Historia: mezcla de la hamburguesa", "c": "", "ok": false}]}, "medecarnes_2026-12-26": {"marca": "medecarnes", "fecha": "2026-12-26", "items": [{"k": "h", "c": "Video: el corte o la mezcla real de la hamburguesa del equipo.", "ok": false}]}, "medecarnes_2026-12-26_prod": {"marca": "medecarnes", "fecha": "2026-12-26", "items": [{"k": "grabar", "para": "2026-12-30", "p": "Reel de fin de año · Última chicharronada", "c": "Audio de WhatsApp, la compra, la tabla llena, amigos agarrando chicharrón, crujido de la primera mordida. Grabar también la tabla para la historia del 31.", "ok": false}, {"k": "editar", "para": "2026-12-28", "p": "Historia: bloopers de Medecarnes (Inocentes)", "c": "Juntar tomas falsas del mes.", "ok": false}]}, "medecarnes_2026-12-27_prod": {"marca": "medecarnes", "fecha": "2026-12-27", "items": [{"k": "editar", "para": "2026-12-29", "p": "Reel Desinfluenciándote + historia del lomo ancho", "c": "", "ok": false}]}, "medecarnes_2026-12-28": {"marca": "medecarnes", "fecha": "2026-12-28", "items": [{"k": "h", "c": "Inocentes: bloopers de Medecarnes.", "ok": false}]}, "medecarnes_2026-12-28_prod": {"marca": "medecarnes", "fecha": "2026-12-28", "items": [{"k": "editar", "para": "2026-12-30", "p": "Reel de fin de año", "c": "", "ok": false}, {"k": "grabar", "para": "2027-01-02", "p": "Reel carne molida, tres cenas", "c": "La misma compra para hamburguesas, pasta y arepas rellenas.", "ok": false}]}, "medecarnes_2026-12-29": {"marca": "medecarnes", "fecha": "2026-12-29", "items": [{"k": "pub", "p": "Reel Desinfluenciándote · Churrasco, bife de chorizo y New York Strip", "c": "Educativo: aclarar que son el mismo corte (lomo ancho) con distintos nombres.", "ok": false}, {"k": "h", "c": "Video: mostrar el lomo ancho y explicar que el uso de «churrasco» varía.", "ok": false}]}, "medecarnes_2026-12-29_prod": {"marca": "medecarnes", "fecha": "2026-12-29", "items": [{"k": "editar", "para": "2026-12-31", "p": "Historia: audio del grupo + tabla de chicharrón", "c": "", "ok": false}]}, "medecarnes_2026-12-30": {"marca": "medecarnes", "fecha": "2026-12-30", "items": [{"k": "pub", "p": "Reel de fin de año · La última chicharronada (dar las gracias)", "c": "Abrir con un audio de WhatsApp: «¿Sí compraron suficiente o toca volver a Medecarnes?». Mostrar la compra, la tabla llena y a los amigos agarrando chicharrón mientras lo cortan. Cerrar con el crujido de la primera mordida.", "ok": false}]}, "medecarnes_2026-12-30_prod": {"marca": "medecarnes", "fecha": "2026-12-30", "items": [{"k": "editar", "para": "2027-01-02", "p": "Reel carne molida, tres cenas", "c": "Dejarlo listo antes de fin de año.", "ok": false}]}, "medecarnes_2026-12-31": {"marca": "medecarnes", "fecha": "2026-12-31", "items": [{"k": "h", "c": "Video con el audio del grupo «¿Sí compraron suficiente?» y la tabla de chicharrón.", "ok": false}]}, "medecarnes_s2_sf": {"marca": "medecarnes", "fecha": null, "semana": "medecarnes_s2", "desde": "2026-12-07", "hasta": "2026-12-13", "items": [{"k": "pub", "p": "Reel de Velitas · actuado", "c": "«Prenda las velitas, que yo pongo el chicharrón». Alguien acomoda las velitas y pregunta si llegó lo de picar. Corte al crujido en la tabla y a la bandeja para compartir. La primera ronda se acaba antes de prender todas las velitas. Cierre: si no quiere quedarse sin nada, compre Combo Marranada. (Lo lógico es publicarlo el lun 7, noche de Velitas.)", "ok": false}]}, "medecarnes_s5_sf": {"marca": "medecarnes", "fecha": null, "semana": "medecarnes_s5", "desde": "2026-12-28", "hasta": "2027-01-03", "items": [{"k": "pub", "p": "Reel · Una compra de carne molida, tres cenas", "c": "Mostrar cómo usar la misma compra para hamburguesas, pasta y arepas rellenas.", "ok": false}, {"k": "grabar", "p": "Entrega del premio Humo Barriles", "c": "Confirmar el día de entrega con los 2 ganadores y grabar la entrega (comienzos de año).", "ok": false}]}}}</script>
+<script>
+// Sustituto local de la base de datos de Claude: datos dentro del archivo + lo marcado guardado en este celular.
+window.claude={use:async n=>{
+  if(n==='downloads')return {save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+  if(n!=='db')return null;
+  const D=JSON.parse(document.getElementById('datos').textContent),K='misdeberes_medecarnes_v1';
+  let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  for(const id in (st.dias||{}))D.dias[id]=st.dias[id];
+  const ls={};
+  const emit=c=>(ls[c]||[]).forEach(cb=>cb({docs:Object.entries(D[c]||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(([id,d])=>({id,exists:true,data:()=>d})),metadata:{fromCache:false,hasPendingWrites:false}}));
+  const keep=(c,id)=>{if(c!=='dias')return;st.dias=st.dias||{};st.dias[id]=D.dias[id];try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+  return {collection:c=>({onSnapshot:(cb)=>{(ls[c]=ls[c]||[]).push(cb);setTimeout(()=>emit(c),0);return()=>{}},
+    doc:id=>({update:async o=>{D[c][id]={...D[c][id],...o};keep(c,id);emit(c)},set:async o=>{D[c]=D[c]||{};D[c][id]=o;keep(c,id);emit(c)}})})};
+}};
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1 id="fecha">Mis deberes con las marcas</h1>
+  <div class="hero"><div class="big" id="cuenta">–</div><p id="resumen">Cargando tus tareas…</p></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="hoy" aria-selected="true">Hoy</button>
+    <button role="tab" data-v="semana" aria-selected="false">Semana</button>
+    <button role="tab" data-v="mas" aria-selected="false">Agregar y avisos</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <p id="status"></p>
+  <div class="chips" id="chips"></div>
+  <section id="v-hoy"></section>
+  <section id="v-semana" hidden></section>
+  <section id="v-mas" hidden>
+    <h2>Agregar tarea</h2>
+    <form id="fAdd">
+      <div class="row">
+        <label>Fecha<input type="date" id="aFecha" required></label>
+        <label>Marca<select id="aMarca"></select></label>
+        <label>Tipo<select id="aTipo"><option value="otro">Tarea</option><option value="pub">Publicación</option><option value="h">Historia en video</option><option value="carro">Carro valla</option><option value="grabar">Grabar</option><option value="editar">Editar</option><option value="disenar">Diseñar</option></select></label>
+      </div>
+      <label>Qué hay que hacer<textarea id="aTxt" rows="2" required></textarea></label>
+      <button class="btn">Agregar</button>
+    </form>
+    <h2>Avisos en el celular</h2>
+    <div class="box">
+      <p style="margin:0">Descarga un archivo de calendario con un aviso por cada día que tenga pendientes. Ábrelo en el celular y se guarda en tu calendario (Google o iPhone), que suena aunque la app esté cerrada.</p>
+      <div class="row">
+        <label>Primer aviso<input type="time" id="h1" value="08:00"></label>
+        <label>Repaso<input type="time" id="h2" value="16:00"></label>
+      </div>
+      <button class="btn" id="bIcs" type="button">Descargar avisos (.ics)</button>
+      <p style="margin:0;font-size:14px;color:var(--mute)">Si agregas tareas o cambian fechas, vuelve a descargarlo. Marcar algo como hecho aquí no borra el aviso del calendario.</p>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const nice=s=>{const d=parse(s);return DIAS[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]};
+const KIND={pub:['Publicación','k-pub'],h:['Historia','k-his'],h1:['Historia','k-his'],h2:['Historia','k-his'],carro:['Carro valla','k-car'],otro:['Tarea','k-otr'],grabar:['Grabar','k-gra'],editar:['Editar','k-edi'],disenar:['Diseñar','k-dis']};
+const PROD=new Set(['grabar','editar','disenar']);
+const isProd=x=>PROD.has(x.k);
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const S={marcas:{},semanas:{},dias:{},filtro:'todas',vista:'hoy',sem:null};
+let db=null,dl=null,hoy=iso(new Date());
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const vis=d=>S.filtro==='todas'||d.marca===S.filtro;
+const marcaN=k=>S.marcas[k]?.nombre||k;
+const marcaC=k=>{const c=String(S.marcas[k]?.color||'');return /^#[0-9a-f]{6}$/i.test(c)?c:'#555'};
+const days=()=>Object.entries(S.dias).filter(([,d])=>vis(d));
+const pend=d=>(d.items||[]).filter(x=>!x.ok).length;
+
+const ACT={pub:'Publicar',h:'Subir historia en video',h1:'Subir historia 1',h2:'Subir historia 2',carro:'Poner en el carro valla',otro:'Hacer',grabar:'Grabar',editar:'Editar',disenar:'Diseñar'};
+const rel=f=>{const n=Math.round((parse(f)-parse(hoy))/864e5);return n===0?'hoy':n===1?'mañana':n===-1?'ayer':n>1?'en '+n+' días':'hace '+(-n)+' días'};
+function due(d,x){
+  if(x.para)return `Se publica el ${nice(x.para)} (${rel(x.para)}). Debe quedar listo antes.`;
+  if(!d.fecha&&d.desde)return `Sin día fijo: elige un día entre el ${nice(d.desde)} y el ${nice(d.hasta)}.`;
+  if(d.fecha&&d.fecha<hoy)return `Era para el ${nice(d.fecha)} (${rel(d.fecha)}).`;
+  if(x.k==='carro'&&x.r)return `Días en el carro: ${x.r}.`;
+  return '';
+}
+function item(id,d,x,i,showDate){
+  const cls=(KIND[x.k]||KIND.otro)[1],lab=ACT[x.k]||ACT.otro;
+  const many=Object.keys(S.marcas).length>1,dd=due(d,x);
+  return `<li class="${x.ok?'ok':''}"><button class="ck" data-d="${esc(id)}" data-i="${i}" aria-label="${x.ok?'Marcar como pendiente':'Marcar como hecho'}">${TICK}</button>
+  <div class="txt"><div class="meta"><span class="tag act ${cls}">${lab}</span>${x.urg&&!x.ok?'<span class="tag urg">Urgente</span>':''}${many?`<span class="tag brand" style="background:${marcaC(d.marca)}">${esc(marcaN(d.marca))}</span>`:''}</div>${x.p?`<b>${esc(x.p)}</b>`:''}${esc(x.c)}${dd?`<span class="due">${esc(dd)}</span>`:''}</div></li>`;
+}
+const list=(rows,cls='')=>rows.length?`<ul class="list ${cls}">${rows.join('')}</ul>`:'<ul class="list"><li class="empty">No hay nada de esto.</li></ul>';
+const rowsOf=(pairs,onlyPend,showDate,f=()=>true)=>pairs.flatMap(([id,d])=>(d.items||[]).map((x,i)=>((!onlyPend||!x.ok)&&f(x))?item(id,d,x,i,showDate):'').filter(Boolean));
+const weekOf=f=>Object.values(S.semanas).find(w=>vis(w)&&w.desde<=f&&f<=w.hasta);
+
+function renderHoy(){
+  const all=days();
+  const late=all.filter(([,d])=>(d.fecha?d.fecha<hoy:d.hasta<hoy)&&pend(d)).sort((a,b)=>(a[1].fecha||a[1].hasta).localeCompare(b[1].fecha||b[1].hasta));
+  const today=all.filter(([,d])=>d.fecha===hoy);
+  const sf=all.filter(([,d])=>!d.fecha&&d.desde<=hoy&&hoy<=d.hasta);
+  const man=addD(hoy,1),tom=all.filter(([,d])=>d.fecha===man);
+  const nLate=late.reduce((s,[,d])=>s+pend(d),0),nHoy=today.reduce((s,[,d])=>s+pend(d),0),nSf=sf.reduce((s,[,d])=>s+pend(d),0);
+  $('#cuenta').textContent=nHoy+nLate;
+  $('#resumen').innerHTML=(nHoy+nLate)?`<b>${nHoy+nLate===1?'cosa por hacer hoy':'cosas por hacer hoy'}</b>${nLate?`<br>(${nLate} ${nLate>1?'vienen':'viene'} atrasada${nLate>1?'s':''})`:''}${nSf?`<br>+ ${nSf} sin día fijo esta semana`:''}`:'<b>Todo al día.</b> Buen trabajo.';
+  const w=weekOf(hoy);
+  let h=w?`<div class="note"><b>${esc(marcaN(w.marca))} · semana ${esc(w.n)}:</b> ${esc(w.tema)}</div>`:'';
+  if(late.length)h+=`<h2 class="late">Atrasado: aún no se ha hecho<small>${nLate}</small></h2>`+list(rowsOf(late,true,true),'lateL');
+  const prodHoy=rowsOf(today,false,false,isProd);
+  h+=`<h2>1. Publicar hoy<small>${esc(nice(hoy))}</small></h2>`+list(rowsOf(today,false,false,x=>!isProd(x)));
+  h+=`<h2>2. Preparar hoy (grabar, editar, diseñar)</h2>`+list(rowsOf(today,false,false,isProd));
+  if(sf.length)h+=`<h2>3. Esta semana, sin día fijo<small>tú eliges el día</small></h2>`+list(rowsOf(sf,false,false));
+  h+=`<h2>Mañana te toca<small>${esc(nice(man))}</small></h2>`+list(rowsOf(tom,false,false));
+  const notas=Object.entries(S.marcas).filter(([k])=>S.filtro==='todas'||k===S.filtro).flatMap(([k,m])=>(m.notas||[]).map(n=>`<div class="note"><b>${esc(m.nombre)}:</b> ${esc(n)}</div>`));
+  if(notas.length)h+='<h2>Recuerda siempre</h2>'+notas.join('');
+  $('#v-hoy').innerHTML=h;
+}
+
+function renderSemana(){
+  const ws=Object.entries(S.semanas).filter(([,w])=>vis(w)).sort((a,b)=>a[1].desde.localeCompare(b[1].desde)||String(a[1].marca).localeCompare(b[1].marca));
+  if(!ws.length){$('#v-semana').innerHTML='<div class="note">Todavía no hay semanas cargadas.</div>';return}
+  if(S.sem==null||S.sem>=ws.length){S.sem=Math.max(0,ws.findIndex(([,w])=>w.desde<=hoy&&hoy<=w.hasta));}
+  const [wid,w]=ws[S.sem];
+  const mine=days().filter(([,d])=>d.marca===w.marca&&((d.fecha&&w.desde<=d.fecha&&d.fecha<=w.hasta)||d.semana===wid));
+  const tot=mine.reduce((s,[,d])=>s+(d.items||[]).length,0),hech=mine.reduce((s,[,d])=>s+(d.items||[]).filter(x=>x.ok).length,0);
+  let h=`<div class="wk"><button data-w="-1" aria-label="Semana anterior">‹</button><div><strong>${esc(nice(w.desde))} – ${esc(nice(w.hasta))}</strong>${esc(marcaN(w.marca))} · semana ${esc(w.n)}</div><button data-w="1" aria-label="Semana siguiente">›</button></div>
+  <div class="bar"><i style="width:${tot?Math.round(hech/tot*100):0}%"></i></div><div style="font-size:14px;color:var(--mute)">${hech} de ${tot} hechas</div>
+  <div class="note"><b>${esc(w.tema)}</b>${w.nota?'<br>'+esc(w.nota):''}</div>`;
+  for(let f=w.desde;f<=w.hasta;f=addD(f,1)){
+    const dd=mine.filter(([,d])=>d.fecha===f);
+    if(!dd.length)continue;
+    h+=`<h2 class="${f<hoy&&dd.some(([,d])=>pend(d))?'late':''}">${esc(nice(f))}${f===hoy?'<small>hoy</small>':''}</h2>`+list(rowsOf(dd,false,false));
+  }
+  const sf=mine.filter(([,d])=>!d.fecha);
+  if(sf.length)h+='<h2>Por definir</h2>'+list(rowsOf(sf,false,false));
+  $('#v-semana').innerHTML=h;
+  S._ws=ws.length;
+}
+
+function renderChips(){
+  const ks=Object.keys(S.marcas);
+  $('#chips').innerHTML=ks.length>1?[['todas','Todas'],...ks.map(k=>[k,marcaN(k)])].map(([k,n])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${S.filtro===k}">${esc(n)}</button>`).join(''):'';
+  const sel=$('#aMarca'),cur=sel.value;
+  sel.innerHTML=ks.map(k=>`<option value="${esc(k)}">${esc(marcaN(k))}</option>`).join('');
+  if(cur&&ks.includes(cur))sel.value=cur;
+}
+function render(){hoy=iso(new Date());$('#fecha').textContent='Mis deberes · '+nice(hoy);renderChips();renderHoy();renderSemana();}
+
+const busy={},again={};
+async function save(id){
+  if(busy[id]){again[id]=1;return}
+  busy[id]=1;
+  try{await db.collection('dias').doc(id).update({items:S.dias[id].items})}catch(e){toast('No se pudo guardar. Revisa la conexión.')}
+  busy[id]=0;if(again[id]){again[id]=0;save(id)}
+}
+document.addEventListener('click',e=>{
+  const ck=e.target.closest('.ck');
+  if(ck){const id=ck.dataset.d,i=+ck.dataset.i,d=S.dias[id];if(!d||!db)return;
+    const items=d.items.map((x,j)=>j===i?{...x,ok:!x.ok}:x);S.dias[id]={...d,items};render();
+    if(items[i].ok)toast('Hecho ✓');save(id);return}
+  const t=e.target.closest('[role=tab]');
+  if(t){S.vista=t.dataset.v;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['hoy','semana','mas'].forEach(v=>$('#v-'+v).hidden=v!==S.vista);return}
+  const c=e.target.closest('.chip');if(c){S.filtro=c.dataset.f;S.sem=null;render();return}
+  const wb=e.target.closest('[data-w]');if(wb){S.sem=Math.min(Math.max(0,S.sem+ +wb.dataset.w),S._ws-1);renderSemana();}
+});
+
+$('#aFecha').value=hoy;
+$('#fAdd').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db){toast('Sin conexión a tus datos');return}
+  const f=$('#aFecha').value,m=$('#aMarca').value,c=$('#aTxt').value.trim();if(!f||!m||!c)return;
+  const id=m+'_'+f,x={k:$('#aTipo').value,c,ok:false};
+  try{
+    const old=S.dias[id];
+    if(old){S.dias[id]={...old,items:[...old.items,x]};await save(id)}
+    else await db.collection('dias').doc(id).set({marca:m,fecha:f,items:[x]});
+    $('#aTxt').value='';toast('Tarea agregada para el '+nice(f));
+  }catch(err){toast('No se pudo agregar')}
+});
+
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{let o='';while(l.length>60){o+=l.slice(0,60)+'\r\n ';l=l.slice(60)}return o+l};
+$('#bIcs').addEventListener('click',async()=>{
+  if(!dl){toast('Este visor no permite descargas');return}
+  const [hh,mm]=($('#h1').value||'08:00').split(':'),[h2h,h2m]=($('#h2').value||'16:00').split(':');
+  const diff=(+h2h*60+ +h2m)-(+hh*60+ +mm);
+  const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const byDay={};
+  for(const [,d] of days()){
+    let f=d.fecha||(d.desde>hoy?d.desde:hoy);
+    if(!d.fecha&&d.hasta<hoy)f=hoy;
+    if(f<hoy)continue;
+    const p=(d.items||[]).filter(x=>!x.ok);if(!p.length)continue;
+    (byDay[f+'|'+d.marca]=byDay[f+'|'+d.marca]||[]).push(...p.map(x=>(!d.fecha?'(sin fecha fija) ':'')+(KIND[x.k]||KIND.otro)[0]+': '+(x.p?x.p+' – ':'')+x.c));
+  }
+  const ev=Object.entries(byDay).sort().map(([k,arr])=>{const [f,m]=k.split('|'),ds=f.replace(/-/g,'');
+    const sum=marcaN(m)+': '+arr.length+(arr.length>1?' pendientes':' pendiente');
+    const al=t=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:'+t,'END:VALARM'];
+    return ['BEGIN:VEVENT','UID:'+k.replace('|','-')+'@misdeberes','DTSTAMP:'+stamp,'DTSTART:'+ds+'T'+hh+mm+'00','DURATION:PT30M','SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(arr.map(s=>'• '+s).join('\n')),...al('PT0M'),...(diff>0?al('PT'+diff+'M'):[]),'END:VEVENT'];
+  }).flat();
+  if(!ev.length){toast('No hay pendientes futuros');return}
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mis deberes//ES','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].map(fold).join('\r\n');
+  try{await dl.save({filename:'avisos-marcas.ics',data:new Blob([txt],{type:'text/calendar'})});toast('Listo: ábrelo para agregarlo al calendario')}
+  catch(e){toast('Descarga cancelada')}
+});
+
+(async()=>{
+  const timer=setTimeout(()=>{$('#status').textContent='Tus tareas aún no cargan. Revisa la conexión.'},10000);
+  db=await claude.use('db');dl=await claude.use('downloads');
+  if(!db){clearTimeout(timer);$('#resumen').textContent='No se pudieron cargar las tareas.';return}
+  const sub=(col,key)=>db.collection(col).onSnapshot(s=>{
+    const o={};s.docs.forEach(d=>{o[d.id]=d.data()});
+    if(key==='dias')for(const id in busy)if(busy[id]&&S.dias[id])o[id]=S.dias[id];
+    S[key]=o;if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent=''}render();
+  },err=>{clearTimeout(timer);$('#status').textContent='No se pudieron leer tus tareas ('+err.code+').'});
+  sub('marcas','marcas');sub('semanas','semanas');sub('dias','dias');
+  setInterval(()=>{if(iso(new Date())!==hoy)render()},60000);
+})();
+}
+</script>
+</body>
+</html>
