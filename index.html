@@ -57,6 +57,8 @@ ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px sol
 .brand{color:#fff}
 .when{color:var(--mute);font-weight:500}
 .txt b{display:block;font-weight:600}
+#v-hechas .list li.ok .txt{opacity:.8;text-decoration:none}
+.doneOn{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .empty{padding:16px;color:var(--mute);text-align:center}
 .wk{display:flex;align-items:center;gap:8px;margin-top:4px}
 .wk button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
@@ -99,7 +101,8 @@ window.claude={use:async n=>{
   <div class="tabs" role="tablist">
     <button role="tab" data-v="hoy" aria-selected="true">Hoy</button>
     <button role="tab" data-v="semana" aria-selected="false">Semana</button>
-    <button role="tab" data-v="mas" aria-selected="false">Agregar y avisos</button>
+    <button role="tab" data-v="hechas" aria-selected="false">Hechas</button>
+    <button role="tab" data-v="mas" aria-selected="false">Agregar</button>
   </div>
 </div></header>
 <main class="wrap">
@@ -107,6 +110,7 @@ window.claude={use:async n=>{
   <div class="chips" id="chips"></div>
   <section id="v-hoy"></section>
   <section id="v-semana" hidden></section>
+  <section id="v-hechas" hidden></section>
   <section id="v-mas" hidden>
     <h2>Agregar tarea</h2>
     <form id="fAdd">
@@ -164,11 +168,11 @@ function due(d,x){
   if(x.k==='carro'&&x.r)return `Días en el carro: ${x.r}.`;
   return '';
 }
-function item(id,d,x,i,showDate){
+function item(id,d,x,i,showDate,done){
   const cls=(KIND[x.k]||KIND.otro)[1],lab=ACT[x.k]||ACT.otro;
-  const many=Object.keys(S.marcas).length>1,dd=due(d,x);
+  const many=Object.keys(S.marcas).length>1,dd=done?'':due(d,x);
   return `<li class="${x.ok?'ok':''}"><button class="ck" data-d="${esc(id)}" data-i="${i}" aria-label="${x.ok?'Marcar como pendiente':'Marcar como hecho'}">${TICK}</button>
-  <div class="txt"><div class="meta"><span class="tag act ${cls}">${lab}</span>${x.urg&&!x.ok?'<span class="tag urg">Urgente</span>':''}${many?`<span class="tag brand" style="background:${marcaC(d.marca)}">${esc(marcaN(d.marca))}</span>`:''}</div>${x.p?`<b>${esc(x.p)}</b>`:''}${esc(x.c)}${dd?`<span class="due">${esc(dd)}</span>`:''}</div></li>`;
+  <div class="txt"><div class="meta"><span class="tag act ${cls}">${lab}</span>${x.urg&&!x.ok?'<span class="tag urg">Urgente</span>':''}${many?`<span class="tag brand" style="background:${marcaC(d.marca)}">${esc(marcaN(d.marca))}</span>`:''}</div>${x.p?`<b>${esc(x.p)}</b>`:''}${esc(x.c)}${dd?`<span class="due">${esc(dd)}</span>`:''}${done&&x.hf?`<span class="doneOn">Hecho el ${esc(nice(x.hf))}</span>`:''}</div></li>`;
 }
 const list=(rows,cls='')=>rows.length?`<ul class="list ${cls}">${rows.join('')}</ul>`:'<ul class="list"><li class="empty">No hay nada de esto.</li></ul>';
 const rowsOf=(pairs,onlyPend,showDate,f=()=>true)=>pairs.flatMap(([id,d])=>(d.items||[]).map((x,i)=>((!onlyPend||!x.ok)&&f(x))?item(id,d,x,i,showDate):'').filter(Boolean));
@@ -217,6 +221,22 @@ function renderSemana(){
   S._ws=ws.length;
 }
 
+function renderHechas(){
+  const all=days();
+  const tot=all.reduce((s,[,d])=>s+(d.items||[]).length,0);
+  const groups=all.filter(([,d])=>(d.items||[]).some(x=>x.ok))
+    .sort((a,b)=>(b[1].fecha||b[1].hasta||'').localeCompare(a[1].fecha||a[1].hasta||''));
+  const n=groups.reduce((s,[,d])=>s+d.items.filter(x=>x.ok).length,0);
+  let h=`<div class="bar"><i style="width:${tot?Math.round(n/tot*100):0}%"></i></div><div style="font-size:14px;color:var(--mute)">${n} de ${tot} tareas hechas. Toca el chulo para devolver una a pendientes.</div>`;
+  if(!n){$('#v-hechas').innerHTML=h+'<div class="note">Todavía no has marcado nada como hecho.</div>';return}
+  for(const [id,d] of groups){
+    const titulo=d.fecha?nice(d.fecha):`Sin día fijo (${nice(d.desde)} – ${nice(d.hasta)})`;
+    const rows=(d.items||[]).map((x,i)=>x.ok?item(id,d,x,i,false,true):'').filter(Boolean);
+    h+=`<h2>${esc(titulo)}${d.fecha===hoy?'<small>hoy</small>':''}<small>${rows.length}</small></h2>`+list(rows);
+  }
+  $('#v-hechas').innerHTML=h;
+}
+
 function renderChips(){
   const ks=Object.keys(S.marcas);
   $('#chips').innerHTML=ks.length>1?[['todas','Todas'],...ks.map(k=>[k,marcaN(k)])].map(([k,n])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${S.filtro===k}">${esc(n)}</button>`).join(''):'';
@@ -224,7 +244,7 @@ function renderChips(){
   sel.innerHTML=ks.map(k=>`<option value="${esc(k)}">${esc(marcaN(k))}</option>`).join('');
   if(cur&&ks.includes(cur))sel.value=cur;
 }
-function render(){hoy=iso(new Date());$('#fecha').textContent='Mis deberes · '+nice(hoy);renderChips();renderHoy();renderSemana();}
+function render(){hoy=iso(new Date());$('#fecha').textContent='Mis deberes · '+nice(hoy);renderChips();renderHoy();renderSemana();renderHechas();}
 
 const busy={},again={};
 async function save(id){
@@ -236,10 +256,10 @@ async function save(id){
 document.addEventListener('click',e=>{
   const ck=e.target.closest('.ck');
   if(ck){const id=ck.dataset.d,i=+ck.dataset.i,d=S.dias[id];if(!d||!db)return;
-    const items=d.items.map((x,j)=>j===i?{...x,ok:!x.ok}:x);S.dias[id]={...d,items};render();
+    const items=d.items.map((x,j)=>{if(j!==i)return x;const y={...x,ok:!x.ok};if(y.ok)y.hf=iso(new Date());else delete y.hf;return y});S.dias[id]={...d,items};render();
     if(items[i].ok)toast('Hecho ✓');save(id);return}
   const t=e.target.closest('[role=tab]');
-  if(t){S.vista=t.dataset.v;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['hoy','semana','mas'].forEach(v=>$('#v-'+v).hidden=v!==S.vista);return}
+  if(t){S.vista=t.dataset.v;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['hoy','semana','hechas','mas'].forEach(v=>$('#v-'+v).hidden=v!==S.vista);return}
   const c=e.target.closest('.chip');if(c){S.filtro=c.dataset.f;S.sem=null;render();return}
   const wb=e.target.closest('[data-w]');if(wb){S.sem=Math.min(Math.max(0,S.sem+ +wb.dataset.w),S._ws-1);renderSemana();}
 });
